@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ApplyAI — Career Co‑Pilot</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              background: '#0B0F19',
+              surface: '#0F1526',
+              panel: '#121A2E',
+              accent: {
+                500: '#6D66F6',
+                600: '#5E57E8',
+                700: '#4F49D9'
+              }
+            },
+            boxShadow: {
+              glow: '0 0 0 1px rgba(109,102,246,0.25), 0 8px 30px rgba(0,0,0,0.45)'
+            }
+          }
+        }
+      };
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Meta -->
+    <meta name="description" content="ApplyAI — an AI-powered career co‑pilot that discovers roles and applies for you." />
+
+    <style>
+      /* Minimal custom animations */
+      @keyframes fade-in {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .fade-in { animation: fade-in 300ms ease-out; }
+
+      @keyframes pulse-subtle {
+        0%, 100% { opacity: 1; }
+        50% { opacity: .65; }
+      }
+      .pulse-subtle { animation: pulse-subtle 2.2s ease-in-out infinite; }
+
+      /* Mobile responsive table -> cards */
+      @media (max-width: 640px) {
+        table.app-table { display: block; }
+        table.app-table thead { display: none; }
+        table.app-table tbody { display: grid; gap: .75rem; }
+        table.app-table tr { display: grid; grid-template-columns: 1fr; padding: .75rem; border-radius: .5rem; background: rgba(255,255,255,0.02); border: 1px solid rgba(148,163,184,0.1); }
+        table.app-table td { display: grid; grid-template-columns: 9rem 1fr; gap: .5rem; padding: .15rem 0; }
+        table.app-table td::before { content: attr(data-label); font-size: .75rem; color: rgb(148 163 184); }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-background text-slate-100 selection:bg-accent-600/30 selection:text-slate-100">
+    <!-- App Shell -->
+    <header class="border-b border-slate-800/60 bg-surface/60 backdrop-blur supports-[backdrop-filter]:bg-surface/40">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="h-9 w-9 rounded-lg bg-accent-600/20 border border-accent-600/30 grid place-items-center shadow-glow">
+            <i data-lucide="rocket" class="text-accent-500"></i>
+          </div>
+          <div>
+            <div class="text-lg font-semibold tracking-tight">ApplyAI</div>
+            <div class="text-xs text-slate-400 -mt-0.5">AI Career Co‑Pilot</div>
+          </div>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 text-slate-300">
+          <div class="px-3 py-1.5 rounded-md bg-panel/60 border border-slate-800/60 text-xs">Prototype</div>
+          <button id="resetAppBtn" class="px-3 py-1.5 rounded-md bg-slate-800/60 hover:bg-slate-800 border border-slate-700 text-xs transition">Reset</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+      <!-- Metrics Row -->
+      <section id="metricsSection" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Metric Card Template Instances -->
+        <div class="rounded-xl bg-surface/60 border border-slate-800/60 p-4 shadow-glow">
+          <div class="flex items-center justify-between">
+            <div class="text-slate-400 text-sm">Applications Sent</div>
+            <i data-lucide="send" class="w-4 h-4 text-slate-400"></i>
+          </div>
+          <div class="mt-2 text-3xl font-semibold tracking-tight" id="metricApplications">0</div>
+          <div class="mt-1 text-xs text-slate-500">Auto‑applied in the last 30 days</div>
+        </div>
+
+        <div class="rounded-xl bg-surface/60 border border-slate-800/60 p-4 shadow-glow">
+          <div class="flex items-center justify-between">
+            <div class="text-slate-400 text-sm">Positive Responses</div>
+            <i data-lucide="thumbs-up" class="w-4 h-4 text-slate-400"></i>
+          </div>
+          <div class="mt-2 text-3xl font-semibold tracking-tight" id="metricResponses">0</div>
+          <div class="mt-1 text-xs text-slate-500">Warm replies and next steps</div>
+        </div>
+
+        <div class="rounded-xl bg-surface/60 border border-slate-800/60 p-4 shadow-glow">
+          <div class="flex items-center justify-between">
+            <div class="text-slate-400 text-sm">Interviews Secured</div>
+            <i data-lucide="calendar" class="w-4 h-4 text-slate-400"></i>
+          </div>
+          <div class="mt-2 text-3xl font-semibold tracking-tight" id="metricInterviews">0</div>
+          <div class="mt-1 text-xs text-slate-500">Screens and onsite invites</div>
+        </div>
+
+        <div class="rounded-xl bg-surface/60 border border-slate-800/60 p-4 shadow-glow">
+          <div class="flex items-center justify-between">
+            <div class="text-slate-400 text-sm">Active Opportunities</div>
+            <i data-lucide="briefcase" class="w-4 h-4 text-slate-400"></i>
+          </div>
+          <div class="mt-2 text-3xl font-semibold tracking-tight" id="metricActive">0</div>
+          <div class="mt-1 text-xs text-slate-500">In progress with recruiters</div>
+        </div>
+      </section>
+
+      <!-- Applying To Section -->
+      <section class="mt-8">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-semibold tracking-tight flex items-center gap-2">
+            <span class="relative inline-flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-600 opacity-60"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-accent-600"></span></span>
+            AI is currently applying to...
+          </h2>
+          <div class="text-xs text-slate-400">Auto‑refreshes every few seconds</div>
+        </div>
+
+        <div class="rounded-xl bg-surface/60 border border-slate-800/60 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="app-table min-w-full divide-y divide-slate-800/80 text-sm">
+              <thead class="bg-panel/60">
+                <tr>
+                  <th class="px-4 py-3 text-left font-medium text-slate-400">Role</th>
+                  <th class="px-4 py-3 text-left font-medium text-slate-400">Company</th>
+                  <th class="px-4 py-3 text-left font-medium text-slate-400">Match %</th>
+                  <th class="px-4 py-3 text-left font-medium text-slate-400">Status</th>
+                  <th class="px-4 py-3 text-left font-medium text-slate-400">Date Applied</th>
+                </tr>
+              </thead>
+              <tbody id="applicationsTbody" class="divide-y divide-slate-800/60"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Co-Pilot Section -->
+      <section class="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 rounded-xl bg-surface/60 border border-slate-800/60 p-4">
+          <h3 class="text-base font-semibold tracking-tight mb-3">AI Career Co‑Pilot</h3>
+          <div id="copilotChat" class="h-64 overflow-y-auto space-y-3 pr-2">
+            <div class="fade-in">
+              <div class="text-xs text-slate-400 mb-1">ApplyAI</div>
+              <div class="inline-block max-w-full rounded-lg bg-panel/70 border border-slate-800/60 px-3 py-2 text-sm text-slate-200">Hi! I will search and apply to roles that match your goals. Ask me for strategy or skill guidance anytime.</div>
+            </div>
+          </div>
+          <div class="mt-3 flex items-center gap-2">
+            <input id="copilotInput" type="text" placeholder="Ask career advice… (prototype, not sending)" class="flex-1 rounded-md bg-slate-900/60 border border-slate-800/80 px-3 py-2 text-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-accent-600/40" />
+            <button id="copilotSend" class="rounded-md bg-accent-600 hover:bg-accent-700 transition px-3 py-2 text-sm font-medium text-white flex items-center gap-1">
+              <i data-lucide="send"></i>
+              <span>Send</span>
+            </button>
+          </div>
+          <div class="mt-1 text-[11px] text-slate-500">UI only in this prototype.</div>
+        </div>
+
+        <aside class="rounded-xl bg-surface/60 border border-slate-800/60 p-4">
+          <h3 class="text-base font-semibold tracking-tight mb-3">Your Profile</h3>
+          <div id="profileSummary" class="space-y-2 text-sm text-slate-300">
+            <!-- Filled from localStorage -->
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <!-- Onboarding Modal -->
+    <div id="onboardingModal" class="fixed inset-0 z-50 hidden">
+      <div class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+      <div class="relative mx-auto max-w-2xl mt-10 sm:mt-16 p-4">
+        <div class="rounded-2xl bg-surface border border-slate-800 shadow-glow overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-800/70 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="settings" class="text-slate-400"></i>
+              <h2 class="text-base sm:text-lg font-semibold tracking-tight">Personalize ApplyAI</h2>
+            </div>
+            <div id="onboardingStepLabel" class="text-xs text-slate-400">Step 1 of 3</div>
+          </div>
+
+          <div class="p-5 space-y-5">
+            <!-- Step 1 -->
+            <div data-step="1" class="onboarding-step space-y-4">
+              <div>
+                <label class="block text-sm text-slate-300 mb-1">What is your target job title or role?</label>
+                <input id="inpRole" type="text" placeholder="e.g., Software Engineer" class="w-full rounded-md bg-slate-900/60 border border-slate-800/80 px-3 py-2 text-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-accent-600/40" />
+              </div>
+              <div>
+                <label class="block text-sm text-slate-300 mb-1">What are your top 3 target industries?</label>
+                <input id="inpIndustries" type="text" placeholder="e.g., FinTech, Healthcare, E‑commerce" class="w-full rounded-md bg-slate-900/60 border border-slate-800/80 px-3 py-2 text-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-accent-600/40" />
+              </div>
+              <div>
+                <label class="block text-sm text-slate-300 mb-1">What is your desired seniority level?</label>
+                <select id="selSeniority" class="w-full rounded-md bg-slate-900/60 border border-slate-800/80 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent-600/40">
+                  <option>Entry-level</option>
+                  <option>Mid-level</option>
+                  <option>Senior</option>
+                  <option>Lead</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div data-step="2" class="onboarding-step hidden space-y-4">
+              <div>
+                <label class="block text-sm text-slate-300 mb-1">Describe your professional tone in three words.</label>
+                <input id="inpTone" type="text" placeholder="e.g., Creative and enthusiastic" class="w-full rounded-md bg-slate-900/60 border border-slate-800/80 px-3 py-2 text-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-accent-600/40" />
+              </div>
+              <div>
+                <label class="block text-sm text-slate-300 mb-1">What is your minimum salary expectation (local currency)?</label>
+                <input id="inpSalary" type="number" min="0" step="1000" placeholder="e.g., 90000" class="w-full rounded-md bg-slate-900/60 border border-slate-800/80 px-3 py-2 text-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-accent-600/40" />
+              </div>
+              <div>
+                <label class="block text-sm text-slate-300 mb-2">How aggressively should the AI apply?</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <label class="flex items-center gap-2 rounded-md border border-slate-800/80 bg-slate-900/40 px-3 py-2 text-sm cursor-pointer hover:border-accent-600/40 transition">
+                    <input type="radio" name="applyMode" value="Quality Focus" class="accent-accent-600" checked />
+                    <span>Quality Focus</span>
+                  </label>
+                  <label class="flex items-center gap-2 rounded-md border border-slate-800/80 bg-slate-900/40 px-3 py-2 text-sm cursor-pointer hover:border-accent-600/40 transition">
+                    <input type="radio" name="applyMode" value="Balanced" class="accent-accent-600" />
+                    <span>Balanced</span>
+                  </label>
+                  <label class="flex items-center gap-2 rounded-md border border-slate-800/80 bg-slate-900/40 px-3 py-2 text-sm cursor-pointer hover:border-accent-600/40 transition">
+                    <input type="radio" name="applyMode" value="Broad Search" class="accent-accent-600" />
+                    <span>Broad Search</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div data-step="3" class="onboarding-step hidden space-y-4">
+              <div>
+                <label class="block text-sm text-slate-300 mb-1">List your top 5–7 core skills to highlight.</label>
+                <input id="inpSkills" type="text" placeholder="e.g., Python, Project Management, SEO" class="w-full rounded-md bg-slate-900/60 border border-slate-800/80 px-3 py-2 text-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-accent-600/40" />
+              </div>
+              <div>
+                <label class="block text-sm text-slate-300 mb-1">Briefly describe your proudest project or accomplishment.</label>
+                <textarea id="inpAccomplishment" rows="3" class="w-full rounded-md bg-slate-900/60 border border-slate-800/80 px-3 py-2 text-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-accent-600/40" placeholder="Tell us about impact, scope, and results…"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-5 py-4 border-t border-slate-800/70 flex items-center justify-between">
+            <div class="text-xs text-slate-500" id="onboardingProgress">Step 1 • Role & Goals</div>
+            <div class="flex items-center gap-2">
+              <button id="btnPrev" class="px-3 py-2 text-sm rounded-md border border-slate-800/70 bg-slate-900/60 hover:bg-slate-900 transition disabled:opacity-50" disabled>Back</button>
+              <button id="btnNext" class="px-4 py-2 text-sm rounded-md bg-accent-600 hover:bg-accent-700 transition text-white">Continue</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Utilities
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+      // State keys
+      const LS_KEYS = {
+        PROFILE: 'applyai_profile',
+        APPLICATIONS: 'applyai_applications',
+        METRICS: 'applyai_metrics'
+      };
+
+      // Initial data
+      const defaultMetrics = { applications: 0, responses: 0, interviews: 0, active: 0 };
+
+      // LocalStorage helpers
+      const loadJson = (key, fallback) => {
+        try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+      };
+      const saveJson = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+
+      // Rendering
+      function renderMetrics(metrics) {
+        $('#metricApplications').textContent = metrics.applications;
+        $('#metricResponses').textContent = metrics.responses;
+        $('#metricInterviews').textContent = metrics.interviews;
+        $('#metricActive').textContent = metrics.active;
+      }
+
+      function badgeClassForStatus(status) {
+        const map = {
+          'Applied': 'bg-slate-800/80 text-slate-200 border-slate-700',
+          'Positive Response': 'bg-emerald-900/30 text-emerald-200 border-emerald-700/50',
+          'Interview': 'bg-indigo-900/30 text-indigo-200 border-indigo-700/50'
+        };
+        return map[status] || 'bg-slate-800/80 text-slate-200 border-slate-700';
+      }
+
+      function renderApplications(applications) {
+        const tbody = $('#applicationsTbody');
+        tbody.innerHTML = '';
+        applications.slice().reverse().forEach(app => {
+          const tr = document.createElement('tr');
+          tr.className = 'fade-in';
+          tr.innerHTML = `
+            <td class="px-4 py-3" data-label="Role">${app.role}</td>
+            <td class="px-4 py-3" data-label="Company">${app.company}</td>
+            <td class="px-4 py-3" data-label="Match %"><span class="text-slate-200">${app.match}%</span></td>
+            <td class="px-4 py-3" data-label="Status">
+              <span class="inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs ${badgeClassForStatus(app.status)}">
+                <span class="h-1.5 w-1.5 rounded-full ${app.status === 'Applied' ? 'bg-slate-400 pulse-subtle' : app.status === 'Positive Response' ? 'bg-emerald-400' : 'bg-indigo-400'}"></span>
+                ${app.status}
+              </span>
+            </td>
+            <td class="px-4 py-3" data-label="Date Applied">${new Date(app.date).toLocaleDateString()}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderProfileSummary(profile) {
+        const el = $('#profileSummary');
+        if (!profile) { el.innerHTML = '<div class="text-slate-500 text-sm">Complete onboarding to see your profile.</div>'; return; }
+        const rows = [
+          ['Target Role', profile.role || '—'],
+          ['Industries', profile.industries || '—'],
+          ['Seniority', profile.seniority || '—'],
+          ['Tone', profile.tone || '—'],
+          ['Min Salary', profile.salary ? Intl.NumberFormat().format(profile.salary) : '—'],
+          ['Apply Mode', profile.applyMode || '—'],
+          ['Skills', profile.skills || '—']
+        ];
+        el.innerHTML = rows.map(([k,v]) => `
+          <div class="flex items-center justify-between gap-3">
+            <div class="text-slate-400">${k}</div>
+            <div class="text-slate-200 text-right">${v}</div>
+          </div>`).join('') + (profile.accomplishment ? `
+            <div class="pt-2 border-t border-slate-800/60">
+              <div class="text-slate-400 mb-1">Proudest Project</div>
+              <div class="text-slate-200 text-sm leading-relaxed">${profile.accomplishment}</div>
+            </div>` : '');
+      }
+
+      // Random data generators
+      const roles = ['Software Engineer', 'Product Manager', 'Data Scientist', 'ML Engineer', 'Growth Marketer', 'Designer', 'DevOps Engineer', 'Solutions Architect'];
+      const companies = ['Nimbus', 'Horizon Labs', 'VertexAI', 'BlueRiver', 'QuantaSoft', 'Aether Health', 'Zephyr', 'Aurora Fintech', 'Northstar', 'Solstice'];
+      function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+      function randomPick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+      function createRandomApplication(profile) {
+        const role = profile?.role && Math.random() < 0.5 ? profile.role : randomPick(roles);
+        const company = randomPick(companies);
+        const match = randomInt(62, 98);
+        return { role, company, match, status: 'Applied', date: Date.now() };
+      }
+
+      // App logic
+      function updateAndPersist(applications, metrics) {
+        metrics.applications = applications.length;
+        saveJson(LS_KEYS.APPLICATIONS, applications);
+        saveJson(LS_KEYS.METRICS, metrics);
+        renderApplications(applications);
+        renderMetrics(metrics);
+      }
+
+      function maybePromoteSomeStatuses(applications, metrics) {
+        // Small chance to convert a recent application into a response/interview to keep metrics lively
+        if (applications.length === 0) return;
+        const idxFromEnd = randomInt(0, Math.min(5, applications.length - 1));
+        const idx = applications.length - 1 - idxFromEnd;
+        const item = applications[idx];
+        if (!item) return;
+        const roll = Math.random();
+        if (item.status === 'Applied' && roll < 0.18) {
+          item.status = 'Positive Response';
+          metrics.responses += 1;
+          metrics.active = Math.max(metrics.active, metrics.responses);
+        } else if (item.status === 'Positive Response' && roll < 0.12) {
+          item.status = 'Interview';
+          metrics.interviews += 1;
+          metrics.active = Math.max(metrics.active, metrics.interviews);
+        }
+      }
+
+      function startSimulator(profile) {
+        function tick() {
+          const applications = loadJson(LS_KEYS.APPLICATIONS, []);
+          const metrics = loadJson(LS_KEYS.METRICS, { ...defaultMetrics });
+          const newApp = createRandomApplication(profile);
+          applications.push(newApp);
+          maybePromoteSomeStatuses(applications, metrics);
+          updateAndPersist(applications, metrics);
+
+          // Schedule next between 5–10s
+          const nextInMs = randomInt(5000, 10000);
+          window.applyAI_simHandle = setTimeout(tick, nextInMs);
+        }
+        // Kick off quickly on first run
+        window.applyAI_simHandle = setTimeout(tick, randomInt(800, 1600));
+      }
+
+      function stopSimulator() { clearTimeout(window.applyAI_simHandle); }
+
+      // Onboarding flow
+      const stepsMeta = {
+        1: 'Step 1 • Role & Goals',
+        2: 'Step 2 • Strategy & Tone',
+        3: 'Step 3 • Skills & Accomplishments'
+      };
+
+      const onboarding = {
+        step: 1,
+        open() { $('#onboardingModal').classList.remove('hidden'); },
+        close() { $('#onboardingModal').classList.add('hidden'); },
+        goto(step) {
+          this.step = step;
+          $$('.onboarding-step').forEach(s => s.classList.add('hidden'));
+          $(`.onboarding-step[data-step="${step}"]`).classList.remove('hidden');
+          $('#onboardingStepLabel').textContent = `Step ${step} of 3`;
+          $('#onboardingProgress').textContent = stepsMeta[step];
+          $('#btnPrev').disabled = step === 1;
+          $('#btnNext').textContent = step === 3 ? 'Finish' : 'Continue';
+        },
+        collect() {
+          const applyModeEl = document.querySelector('input[name="applyMode"]:checked');
+          return {
+            role: $('#inpRole').value.trim(),
+            industries: $('#inpIndustries').value.trim(),
+            seniority: $('#selSeniority').value,
+            tone: $('#inpTone').value.trim(),
+            salary: Number($('#inpSalary').value) || null,
+            applyMode: applyModeEl ? applyModeEl.value : 'Balanced',
+            skills: $('#inpSkills').value.trim(),
+            accomplishment: $('#inpAccomplishment').value.trim()
+          };
+        },
+        validate(step) {
+          if (step === 1) {
+            return $('#inpRole').value.trim().length > 0;
+          }
+          if (step === 2) {
+            return true;
+          }
+          if (step === 3) {
+            return true;
+          }
+          return true;
+        },
+        complete() {
+          const profile = this.collect();
+          saveJson(LS_KEYS.PROFILE, profile);
+          // Initialize state
+          const apps = loadJson(LS_KEYS.APPLICATIONS, []);
+          const metrics = loadJson(LS_KEYS.METRICS, { ...defaultMetrics });
+          updateAndPersist(apps, metrics);
+          renderProfileSummary(profile);
+          this.close();
+          startSimulator(profile);
+        }
+      };
+
+      // Event bindings
+      $('#btnPrev')?.addEventListener('click', () => onboarding.goto(Math.max(1, onboarding.step - 1)));
+      $('#btnNext')?.addEventListener('click', () => {
+        if (!onboarding.validate(onboarding.step)) {
+          // Simple inline cue
+          $('#btnNext').classList.add('ring-2','ring-red-500/40');
+          setTimeout(() => $('#btnNext').classList.remove('ring-2','ring-red-500/40'), 600);
+          return;
+        }
+        if (onboarding.step < 3) onboarding.goto(onboarding.step + 1); else onboarding.complete();
+      });
+
+      // Prototype: Send button does not send; mirror user message locally
+      $('#copilotSend')?.addEventListener('click', () => {
+        const input = $('#copilotInput');
+        if (!input.value.trim()) return;
+        const chat = $('#copilotChat');
+        const wrap = document.createElement('div');
+        wrap.className = 'fade-in';
+        wrap.innerHTML = `
+          <div class="text-xs text-slate-400 mb-1">You</div>
+          <div class="inline-block max-w-full rounded-lg bg-slate-900/70 border border-slate-800/60 px-3 py-2 text-sm text-slate-200">${input.value}</div>
+        `;
+        chat.appendChild(wrap);
+        chat.scrollTop = chat.scrollHeight;
+        input.value = '';
+      });
+
+      // Reset button
+      $('#resetAppBtn')?.addEventListener('click', () => {
+        stopSimulator();
+        Object.values(LS_KEYS).forEach(k => localStorage.removeItem(k));
+        location.reload();
+      });
+
+      // Init
+      (function init() {
+        // Activate icons
+        window.lucide?.createIcons();
+
+        const profile = loadJson(LS_KEYS.PROFILE, null);
+        const apps = loadJson(LS_KEYS.APPLICATIONS, []);
+        const metrics = loadJson(LS_KEYS.METRICS, { ...defaultMetrics });
+
+        renderProfileSummary(profile);
+        renderApplications(apps);
+        renderMetrics(metrics);
+
+        if (!profile) {
+          onboarding.open();
+          onboarding.goto(1);
+        } else {
+          startSimulator(profile);
+        }
+      })();
+    </script>
+  </body>
+  <script>
+    // Defer creating icons once more after entire DOM for dynamic elements
+    window.addEventListener('DOMContentLoaded', () => {
+      try { window.lucide?.createIcons(); } catch {}
+    });
+  </script>
+</html>
+
