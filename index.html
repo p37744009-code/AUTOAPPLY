@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApplyAI – Career Co‑Pilot</title>
+  <meta name="description" content="ApplyAI – an AI-powered career co-pilot that discovers and applies to jobs for you." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            background: '#0B0F17',
+            surface: '#0F1522',
+            ink: '#E6E8EE',
+            muted: '#98A2B3',
+            primary: {
+              DEFAULT: '#6E56CF',
+              600: '#5B46C8',
+              700: '#4A38B8',
+            },
+            success: '#22C55E',
+            warning: '#F59E0B',
+            danger: '#EF4444',
+          },
+          boxShadow: {
+            glow: '0 0 0 1px rgba(110,86,207,0.35), 0 8px 30px rgba(110,86,207,0.25)',
+          },
+        }
+      }
+    }
+  </script>
+
+  <!-- Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    html, body { height: 100%; }
+    body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji"; }
+    .glass { backdrop-filter: blur(10px); background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02)); }
+    .card { background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02)); border: 1px solid rgba(255,255,255,0.06); }
+    .border-subtle { border-color: rgba(255,255,255,0.08); }
+    .fade-in { animation: fadeIn 420ms ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+
+<body class="h-full dark bg-background text-ink">
+  <!-- App Shell -->
+  <div class="min-h-full">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-30 glass">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="h-9 w-9 rounded-lg bg-primary/20 border border-primary/30 flex items-center justify-center shadow-glow">
+            <i data-lucide="bot" class="text-primary"></i>
+          </div>
+          <div>
+            <div class="text-lg font-semibold tracking-tight">ApplyAI</div>
+            <div class="text-xs text-muted -mt-0.5">Career Co‑Pilot</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="resetBtn" class="text-xs px-3 py-1.5 rounded-md border border-subtle text-muted hover:text-ink hover:border-ink/20 transition">Reset Session</button>
+          <div class="hidden sm:flex items-center gap-2 text-muted text-sm">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            Your data stays on this device
+          </div>
+        </div>
+      </div>
+      <div class="h-px w-full bg-gradient-to-r from-transparent via-primary/30 to-transparent"></div>
+    </header>
+
+    <!-- Content -->
+    <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Metrics -->
+      <section id="metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card rounded-xl p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-muted">Applications Sent</span>
+            <i data-lucide="send" class="w-4 h-4 text-primary"></i>
+          </div>
+          <div class="mt-2 text-3xl font-semibold" id="metricApplications">0</div>
+          <div class="mt-1 text-xs text-muted" id="metricApplicationsDelta">+0 today</div>
+        </div>
+        <div class="card rounded-xl p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-muted">Positive Responses</span>
+            <i data-lucide="thumbs-up" class="w-4 h-4 text-success"></i>
+          </div>
+          <div class="mt-2 text-3xl font-semibold" id="metricResponses">0</div>
+          <div class="mt-1 text-xs text-muted" id="metricResponsesDelta">0.0% rate</div>
+        </div>
+        <div class="card rounded-xl p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-muted">Interviews Secured</span>
+            <i data-lucide="calendar-check" class="w-4 h-4 text-primary"></i>
+          </div>
+          <div class="mt-2 text-3xl font-semibold" id="metricInterviews">0</div>
+          <div class="mt-1 text-xs text-muted" id="metricInterviewsDelta">—</div>
+        </div>
+        <div class="card rounded-xl p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-muted">Active Opportunities</span>
+            <i data-lucide="briefcase" class="w-4 h-4 text-primary"></i>
+          </div>
+          <div class="mt-2 text-3xl font-semibold" id="metricActive">0</div>
+          <div class="mt-1 text-xs text-muted" id="metricActiveDelta">tracking now</div>
+        </div>
+      </section>
+
+      <!-- Main Grid -->
+      <section class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Applying Table -->
+        <div class="lg:col-span-2 card rounded-xl overflow-hidden">
+          <div class="px-5 py-4 flex items-center justify-between border-b border-subtle">
+            <div class="flex items-center gap-2">
+              <i data-lucide="radar" class="w-5 h-5 text-primary"></i>
+              <h2 class="font-semibold">AI is Currently Applying To…</h2>
+            </div>
+            <div class="text-xs text-muted">auto-updating every few seconds</div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+              <thead>
+                <tr class="text-left text-muted border-b border-subtle">
+                  <th class="px-5 py-3 font-medium">Role</th>
+                  <th class="px-5 py-3 font-medium">Company</th>
+                  <th class="px-5 py-3 font-medium">Match %</th>
+                  <th class="px-5 py-3 font-medium">Status</th>
+                  <th class="px-5 py-3 font-medium">Date Applied</th>
+                </tr>
+              </thead>
+              <tbody id="applicationsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Co-Pilot Chat -->
+        <div class="card rounded-xl flex flex-col">
+          <div class="px-5 py-4 flex items-center gap-2 border-b border-subtle">
+            <i data-lucide="message-circle" class="w-5 h-5 text-primary"></i>
+            <h2 class="font-semibold">AI Career Co‑Pilot</h2>
+          </div>
+          <div id="chatMessages" class="flex-1 p-5 space-y-3 overflow-y-auto max-h-[480px]">
+            <div class="text-xs text-muted">Ask for guidance, strategy, and role‑specific upskilling. Prototype only.</div>
+            <div class="flex items-start gap-3">
+              <div class="h-8 w-8 rounded-md bg-primary/20 border border-primary/30 flex items-center justify-center">
+                <i data-lucide="bot" class="text-primary w-4 h-4"></i>
+              </div>
+              <div class="max-w-[80%] text-sm leading-relaxed">
+                I’m your AI co‑pilot. Tell me your goals and I’ll suggest a plan.
+              </div>
+            </div>
+          </div>
+          <div class="p-4 border-t border-subtle">
+            <div class="flex items-center gap-2">
+              <input id="chatInput" placeholder="e.g., What skills to reach Senior Product Manager?" class="flex-1 bg-surface/70 border border-subtle rounded-lg px-3 py-2 text-sm placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/50" />
+              <button id="chatSend" class="px-3 py-2 rounded-lg bg-primary/90 hover:bg-primary text-white text-sm flex items-center gap-2 disabled:opacity-50" disabled>
+                <i data-lucide="send"></i>
+                Send
+              </button>
+            </div>
+            <div class="text-[11px] text-muted mt-1">Sending disabled in prototype</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Onboarding Modal -->
+  <div id="onboardingOverlay" class="fixed inset-0 z-40 hidden">
+    <div class="absolute inset-0 bg-black/60"></div>
+    <div class="relative z-50 mx-auto max-w-2xl px-4 sm:px-6 lg:px-8 min-h-full flex items-center">
+      <div class="w-full card rounded-2xl p-6 sm:p-8 shadow-xl">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="text-sm text-muted">Welcome to ApplyAI</div>
+            <h3 class="text-xl font-semibold mt-1">Let’s tailor your search</h3>
+          </div>
+          <span class="text-xs text-muted">Step <span id="stepIndex">1</span> of 3</span>
+        </div>
+
+        <form id="onboardingForm" class="mt-6 space-y-6">
+          <!-- Step 1 -->
+          <div data-step="1" class="space-y-4">
+            <div>
+              <label class="text-sm text-muted">What is your target job title or role?</label>
+              <input id="fieldRole" class="mt-1 w-full bg-surface/70 border border-subtle rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50" placeholder="e.g., Software Engineer"/>
+            </div>
+            <div>
+              <label class="text-sm text-muted">What are your top 3 target industries?</label>
+              <input id="fieldIndustries" class="mt-1 w-full bg-surface/70 border border-subtle rounded-lg px-3 py-2 text-sm" placeholder="e.g., FinTech, Healthcare, E‑commerce"/>
+            </div>
+            <div>
+              <label class="text-sm text-muted">What is your desired seniority level?</label>
+              <select id="fieldSeniority" class="mt-1 w-full bg-surface/70 border border-subtle rounded-lg px-3 py-2 text-sm">
+                <option value="Entry-level">Entry‑level</option>
+                <option value="Mid-level">Mid‑level</option>
+                <option value="Senior">Senior</option>
+                <option value="Lead">Lead</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div data-step="2" class="space-y-4 hidden">
+            <div>
+              <label class="text-sm text-muted">Describe your professional tone in three words.</label>
+              <input id="fieldTone" class="mt-1 w-full bg-surface/70 border border-subtle rounded-lg px-3 py-2 text-sm" placeholder="e.g., Creative, Enthusiastic, Pragmatic"/>
+            </div>
+            <div>
+              <label class="text-sm text-muted">What is your minimum salary expectation?</label>
+              <input id="fieldSalary" type="number" inputmode="decimal" class="mt-1 w-full bg-surface/70 border border-subtle rounded-lg px-3 py-2 text-sm" placeholder="e.g., 90000"/>
+            </div>
+            <div>
+              <label class="text-sm text-muted">How aggressively should the AI apply?</label>
+              <div class="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <label class="flex items-center gap-2 text-sm bg-surface/70 border border-subtle rounded-lg px-3 py-2">
+                  <input type="radio" name="aggressiveness" value="Quality Focus" class="accent-primary" checked />
+                  Quality Focus
+                </label>
+                <label class="flex items-center gap-2 text-sm bg-surface/70 border border-subtle rounded-lg px-3 py-2">
+                  <input type="radio" name="aggressiveness" value="Balanced" class="accent-primary" />
+                  Balanced
+                </label>
+                <label class="flex items-center gap-2 text-sm bg-surface/70 border border-subtle rounded-lg px-3 py-2">
+                  <input type="radio" name="aggressiveness" value="Broad Search" class="accent-primary" />
+                  Broad Search
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div data-step="3" class="space-y-4 hidden">
+            <div>
+              <label class="text-sm text-muted">List your top 5–7 core skills to highlight.</label>
+              <input id="fieldSkills" class="mt-1 w-full bg-surface/70 border border-subtle rounded-lg px-3 py-2 text-sm" placeholder="e.g., Python, Project Management, SEO"/>
+            </div>
+            <div>
+              <label class="text-sm text-muted">Briefly describe your proudest project or accomplishment.</label>
+              <textarea id="fieldAccomplishment" rows="4" class="mt-1 w-full bg-surface/70 border border-subtle rounded-lg px-3 py-2 text-sm" placeholder="Your highlight…"></textarea>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex items-center justify-between pt-2">
+            <button type="button" id="btnBack" class="px-3 py-2 rounded-lg border border-subtle text-sm text-muted hover:text-ink hover:border-ink/20 transition">Back</button>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnNext" class="px-4 py-2 rounded-lg bg-primary/90 hover:bg-primary text-white text-sm">Next</button>
+              <button type="submit" id="btnFinish" class="px-4 py-2 rounded-lg bg-success/90 hover:bg-success text-white text-sm hidden">Finish</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      PROFILE: 'applyai_profile',
+      DASHBOARD: 'applyai_dashboard',
+      APPLICATIONS: 'applyai_applications'
+    };
+
+    const qs = (sel, parent=document) => parent.querySelector(sel);
+    const qsa = (sel, parent=document) => Array.from(parent.querySelectorAll(sel));
+
+    function loadFromStorage(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+    }
+    function saveToStorage(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+    }
+    function formatDate(dt = new Date()) {
+      return dt.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    // App State
+    let profile = loadFromStorage(STORAGE_KEYS.PROFILE, null);
+    let dashboard = loadFromStorage(STORAGE_KEYS.DASHBOARD, { applications: 0, responses: 0, interviews: 0, active: 0, applicationsToday: 0 });
+    let applications = loadFromStorage(STORAGE_KEYS.APPLICATIONS, []);
+
+    // Elements
+    const onboardingOverlay = qs('#onboardingOverlay');
+    const stepIndexEl = qs('#stepIndex');
+    const form = qs('#onboardingForm');
+    const btnBack = qs('#btnBack');
+    const btnNext = qs('#btnNext');
+    const btnFinish = qs('#btnFinish');
+    const resetBtn = qs('#resetBtn');
+
+    const metricApplications = qs('#metricApplications');
+    const metricApplicationsDelta = qs('#metricApplicationsDelta');
+    const metricResponses = qs('#metricResponses');
+    const metricResponsesDelta = qs('#metricResponsesDelta');
+    const metricInterviews = qs('#metricInterviews');
+    const metricInterviewsDelta = qs('#metricInterviewsDelta');
+    const metricActive = qs('#metricActive');
+    const applicationsBody = qs('#applicationsBody');
+
+    // Onboarding logic
+    let currentStep = 1;
+    const totalSteps = 3;
+
+    function showStep(step) {
+      currentStep = step;
+      stepIndexEl.textContent = String(step);
+      qsa('[data-step]').forEach(el => {
+        if (Number(el.getAttribute('data-step')) === step) {
+          el.classList.remove('hidden');
+          el.classList.add('fade-in');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('fade-in');
+        }
+      });
+      btnBack.classList.toggle('invisible', step === 1);
+      btnNext.classList.toggle('hidden', step === totalSteps);
+      btnFinish.classList.toggle('hidden', step !== totalSteps);
+    }
+
+    function openOnboarding() {
+      onboardingOverlay.classList.remove('hidden');
+      showStep(1);
+    }
+    function closeOnboarding() {
+      onboardingOverlay.classList.add('hidden');
+    }
+
+    function getFormValues() {
+      const role = qs('#fieldRole').value.trim();
+      const industries = qs('#fieldIndustries').value.trim();
+      const seniority = qs('#fieldSeniority').value;
+      const tone = qs('#fieldTone').value.trim();
+      const salary = qs('#fieldSalary').value.trim();
+      const aggressiveness = (form.querySelector('input[name="aggressiveness"]:checked') || {}).value;
+      const skills = qs('#fieldSkills').value.trim();
+      const accomplishment = qs('#fieldAccomplishment').value.trim();
+      return { role, industries, seniority, tone, salary, aggressiveness, skills, accomplishment };
+    }
+
+    function validateStep(step) {
+      const v = getFormValues();
+      if (step === 1) return Boolean(v.role) && Boolean(v.industries) && Boolean(v.seniority);
+      if (step === 2) return Boolean(v.tone) && Boolean(v.salary) && Boolean(v.aggressiveness);
+      if (step === 3) return Boolean(v.skills) && Boolean(v.accomplishment);
+      return true;
+    }
+
+    btnBack.addEventListener('click', () => {
+      if (currentStep > 1) showStep(currentStep - 1);
+    });
+    btnNext.addEventListener('click', () => {
+      if (validateStep(currentStep)) {
+        showStep(currentStep + 1);
+      } else {
+        alert('Please complete this step before continuing.');
+      }
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!validateStep(3)) { alert('Please complete all fields.'); return; }
+      profile = getFormValues();
+      saveToStorage(STORAGE_KEYS.PROFILE, profile);
+      closeOnboarding();
+      // Initialize dashboard with a small seed of activity
+      if (applications.length === 0) {
+        seedInitialApplications();
+      }
+      renderAll();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      if (!confirm('Reset local session? This clears onboarding and activity.')) return;
+      localStorage.removeItem(STORAGE_KEYS.PROFILE);
+      localStorage.removeItem(STORAGE_KEYS.DASHBOARD);
+      localStorage.removeItem(STORAGE_KEYS.APPLICATIONS);
+      profile = null;
+      dashboard = { applications: 0, responses: 0, interviews: 0, active: 0, applicationsToday: 0 };
+      applications = [];
+      openOnboarding();
+      renderAll();
+    });
+
+    // Applications simulation
+    const roles = ['Software Engineer', 'Product Manager', 'Data Scientist', 'Backend Developer', 'Frontend Engineer', 'DevOps Engineer', 'Security Analyst', 'ML Engineer'];
+    const companies = ['Finora', 'HealthCore', 'NimbusAI', 'BlueCart', 'UrbanPay', 'AstraLabs', 'Zephyr', 'Quanta', 'Lumina', 'Arcadia'];
+    const statuses = ['Applied'];
+
+    function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function randomChoice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function addRandomApplication() {
+      if (!profile) return; // do not add before onboarding
+      const role = profile.role || randomChoice(roles);
+      const company = randomChoice(companies);
+      const match = randomInt(62, 98);
+      const status = randomChoice(statuses);
+      const record = { id: crypto.randomUUID(), role, company, match, status, date: new Date().toISOString() };
+      applications.unshift(record);
+      saveToStorage(STORAGE_KEYS.APPLICATIONS, applications);
+      // Update dashboard metrics
+      dashboard.applications += 1;
+      dashboard.applicationsToday += 1;
+      dashboard.active = Math.max(dashboard.active, randomInt(5, 24));
+      // Occasionally simulate positive responses/interviews
+      if (Math.random() < 0.18) {
+        dashboard.responses += 1;
+        if (Math.random() < 0.35) dashboard.interviews += 1;
+      }
+      saveToStorage(STORAGE_KEYS.DASHBOARD, dashboard);
+      renderApplications();
+      renderMetrics();
+    }
+
+    function scheduleNextApplication() {
+      const delay = randomInt(5000, 10000);
+      setTimeout(() => { addRandomApplication(); scheduleNextApplication(); }, delay);
+    }
+
+    function seedInitialApplications() {
+      for (let i = 0; i < 4; i++) {
+        const backdate = new Date(Date.now() - (i+1) * 3600_000);
+        const rec = {
+          id: crypto.randomUUID(),
+          role: randomChoice(roles),
+          company: randomChoice(companies),
+          match: randomInt(64, 95),
+          status: 'Applied',
+          date: backdate.toISOString()
+        };
+        applications.push(rec);
+      }
+      dashboard.applications += 4;
+      dashboard.active = Math.max(dashboard.active, randomInt(8, 18));
+      saveToStorage(STORAGE_KEYS.APPLICATIONS, applications);
+      saveToStorage(STORAGE_KEYS.DASHBOARD, dashboard);
+    }
+
+    // Rendering
+    function renderMetrics() {
+      metricApplications.textContent = String(dashboard.applications);
+      metricApplicationsDelta.textContent = `+${dashboard.applicationsToday} today`;
+      metricResponses.textContent = String(dashboard.responses);
+      const rate = dashboard.applications ? (dashboard.responses / dashboard.applications) * 100 : 0;
+      metricResponsesDelta.textContent = `${rate.toFixed(1)}% rate`;
+      metricInterviews.textContent = String(dashboard.interviews);
+      metricInterviewsDelta.textContent = dashboard.interviews > 0 ? 'on calendar' : '—';
+      metricActive.textContent = String(dashboard.active);
+    }
+
+    function renderApplications() {
+      applicationsBody.innerHTML = '';
+      for (const a of applications.slice(0, 50)) {
+        const tr = document.createElement('tr');
+        tr.className = 'border-b border-subtle/60 hover:bg-white/5 transition fade-in';
+        tr.innerHTML = `
+          <td class="px-5 py-3">${a.role}</td>
+          <td class="px-5 py-3 text-muted">${a.company}</td>
+          <td class="px-5 py-3"><span class="px-2 py-1 rounded-md text-xs ${a.match >= 85 ? 'bg-success/20 text-success' : 'bg-primary/20 text-primary'}">${a.match}%</span></td>
+          <td class="px-5 py-3">
+            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs bg-primary/20 text-primary border border-primary/30">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+              ${a.status}
+            </span>
+          </td>
+          <td class="px-5 py-3 text-muted">${formatDate(new Date(a.date))}</td>
+        `;
+        applicationsBody.appendChild(tr);
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderAll() {
+      renderMetrics();
+      renderApplications();
+    }
+
+    // Init
+    (function init() {
+      if (!profile) {
+        openOnboarding();
+      } else {
+        // Ensure metrics/applications render from persisted state
+        renderAll();
+      }
+      if (window.lucide) window.lucide.createIcons();
+      // Start simulation loop
+      scheduleNextApplication();
+    })();
+  </script>
+</body>
+</html>
+
