@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ApplyAI - AI-Powered Career Ecosystem</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .status-applied {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        .status-reviewing {
+            background-color: #f59e0b;
+            color: white;
+        }
+        
+        .status-interview {
+            background-color: #10b981;
+            color: white;
+        }
+        
+        .status-rejected {
+            background-color: #ef4444;
+            color: white;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <!-- Onboarding Modal -->
+    <div id="onboardingModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-slate-800 rounded-2xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-white mb-2">Welcome to ApplyAI</h1>
+                <p class="text-slate-400">Let's personalize your AI career assistant</p>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="mb-8">
+                <div class="flex justify-between text-sm text-slate-400 mb-2">
+                    <span>Step <span id="currentStep">1</span> of 3</span>
+                    <span id="stepTitle">Role & Goals</span>
+                </div>
+                <div class="w-full bg-slate-700 rounded-full h-2">
+                    <div id="progressBar" class="bg-blue-500 h-2 rounded-full transition-all duration-300" style="width: 33.33%"></div>
+                </div>
+            </div>
+            
+            <!-- Step 1: Role & Goals -->
+            <div id="step1" class="step-content">
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-white font-medium mb-2">What is your target job title or role?</label>
+                        <input type="text" id="jobTitle" placeholder="e.g., Software Engineer" 
+                               class="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-white font-medium mb-2">What are your top 3 target industries?</label>
+                        <input type="text" id="industries" placeholder="e.g., FinTech, Healthcare, E-commerce" 
+                               class="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-white font-medium mb-2">What is your desired seniority level?</label>
+                        <select id="seniority" class="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Select seniority level</option>
+                            <option value="entry">Entry-level</option>
+                            <option value="mid">Mid-level</option>
+                            <option value="senior">Senior</option>
+                            <option value="lead">Lead</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Step 2: Strategy & Tone -->
+            <div id="step2" class="step-content hidden">
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-white font-medium mb-2">Describe your professional tone in three words</label>
+                        <input type="text" id="professionalTone" placeholder="e.g., Creative and enthusiastic" 
+                               class="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-white font-medium mb-2">What is your minimum salary expectation?</label>
+                        <input type="number" id="minSalary" placeholder="e.g., 80000" 
+                               class="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-white font-medium mb-2">How aggressively should the AI apply?</label>
+                        <div class="space-y-3">
+                            <label class="flex items-center">
+                                <input type="radio" name="applicationStrategy" value="quality" class="mr-3 text-blue-500">
+                                <span class="text-white">Quality Focus</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="applicationStrategy" value="balanced" class="mr-3 text-blue-500">
+                                <span class="text-white">Balanced</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="applicationStrategy" value="broad" class="mr-3 text-blue-500">
+                                <span class="text-white">Broad Search</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Step 3: Skills & Accomplishments -->
+            <div id="step3" class="step-content hidden">
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-white font-medium mb-2">List your top 5-7 core skills to highlight</label>
+                        <input type="text" id="coreSkills" placeholder="e.g., Python, Project Management, SEO" 
+                               class="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-white font-medium mb-2">Briefly describe your proudest project or accomplishment</label>
+                        <textarea id="proudestAccomplishment" rows="4" placeholder="Describe your most significant professional achievement..." 
+                                  class="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between mt-8">
+                <button id="prevBtn" class="px-6 py-3 bg-slate-700 text-white rounded-lg hover:bg-slate-600 transition-colors hidden">
+                    <i data-lucide="chevron-left" class="w-4 h-4 inline mr-2"></i>
+                    Previous
+                </button>
+                <button id="nextBtn" class="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors ml-auto">
+                    Next
+                    <i data-lucide="chevron-right" class="w-4 h-4 inline ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="hidden">
+        <!-- Header -->
+        <header class="bg-slate-800/50 backdrop-blur-sm border-b border-slate-700">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold text-white">ApplyAI Dashboard</h1>
+                        <p class="text-slate-400">Welcome back, <span id="userName">User</span></p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center text-green-400">
+                            <i data-lucide="activity" class="w-4 h-4 mr-2 pulse-animation"></i>
+                            <span class="text-sm">AI Active</span>
+                        </div>
+                        <button id="resetBtn" class="px-4 py-2 bg-slate-700 text-white rounded-lg hover:bg-slate-600 transition-colors">
+                            <i data-lucide="settings" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Key Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-slate-800 rounded-xl p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-400 text-sm">Applications Sent</p>
+                            <p class="text-3xl font-bold text-white" id="applicationsSent">0</p>
+                        </div>
+                        <div class="bg-blue-500/20 p-3 rounded-lg">
+                            <i data-lucide="send" class="w-6 h-6 text-blue-400"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-slate-800 rounded-xl p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-400 text-sm">Positive Responses</p>
+                            <p class="text-3xl font-bold text-white" id="positiveResponses">0</p>
+                        </div>
+                        <div class="bg-green-500/20 p-3 rounded-lg">
+                            <i data-lucide="thumbs-up" class="w-6 h-6 text-green-400"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-slate-800 rounded-xl p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-400 text-sm">Interviews Secured</p>
+                            <p class="text-3xl font-bold text-white" id="interviewsSecured">0</p>
+                        </div>
+                        <div class="bg-purple-500/20 p-3 rounded-lg">
+                            <i data-lucide="calendar" class="w-6 h-6 text-purple-400"></i>
+                        </div>
+                    </div>
+                </div>
