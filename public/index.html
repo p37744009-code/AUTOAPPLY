@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Beautiful Memories</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <h1>My Beautiful Memories</h1>
+    <p>Upload photos, videos, or any files with titles and descriptions.</p>
+  </header>
+
+  <section class="uploader">
+    <form id="uploadForm">
+      <div class="controls">
+        <input type="text" id="title" name="title" placeholder="Optional title" />
+        <input type="text" id="description" name="description" placeholder="Optional description" />
+      </div>
+      <div id="dropzone" class="dropzone">
+        <input id="fileInput" name="files" type="file" multiple />
+        <p>Drag & drop files here or click to browse</p>
+      </div>
+      <button type="submit">Upload</button>
+    </form>
+    <div id="progress" class="progress" hidden>
+      <div class="bar" id="progressBar"></div>
+    </div>
+  </section>
+
+  <main>
+    <div id="gallery" class="gallery"></div>
+  </main>
+
+  <template id="item-template">
+    <div class="card">
+      <div class="media"></div>
+      <div class="meta">
+        <h3 class="title"></h3>
+        <p class="desc"></p>
+        <p class="small"></p>
+      </div>
+      <button class="delete">Delete</button>
+    </div>
+  </template>
+
+  <script src="/script.js" type="module"></script>
+</body>
+</html>
